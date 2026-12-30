@@ -6,38 +6,85 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LOAN REPAYMENT</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101522;color:#fff;font-family:Arial,sans-serif;padding:20px}
-.container{max-width:480px;margin:35px auto;background:#1b2435;padding:25px;border-radius:18px;box-shadow:0 10px 35px #0008}
-h1{text-align:center;color:#e7bd68;font-size:25px}
-.subtitle{text-align:center;color:#aeb8ca;margin-bottom:25px}
-label{display:block;margin:17px 0 8px;color:#dce3ee}
-input{width:100%;padding:14px;border-radius:9px;border:1px solid #46536a;background:#101827;color:white;font-size:16px}
-button{width:100%;padding:14px;margin-top:18px;border:0;border-radius:9px;background:#d6ad5d;color:#171717;font-weight:bold;font-size:16px;cursor:pointer}
-.secondary{background:#34435d;color:white}
-.notice{background:#27364c;padding:13px;border-radius:9px;color:#dce3ee;font-size:14px;line-height:1.5}
-.hidden{display:none}
-#qrcode{background:white;padding:15px;width:max-content;margin:20px auto;border-radius:10px}
-.details{background:#101827;padding:15px;border-radius:10px;line-height:1.9;margin-top:18px;overflow-wrap:anywhere}
-.amount{font-size:30px;color:#e7bd68;font-weight:bold;text-align:center;margin:18px}
-.status{text-align:center;color:#8de5a5;font-weight:bold}
-footer{text-align:center;color:#9aa7ba;font-size:12px;margin-top:25px}
+body{
+ margin:0;padding:18px;
+ background:#f4f6f9;color:#222;
+ font-family:Arial,sans-serif;
+}
+.container{
+ max-width:480px;margin:25px auto;
+ background:#fff;padding:25px;
+ border-radius:18px;
+ box-shadow:0 8px 30px #00000012;
+}
+h1{text-align:center;color:#b38a35;font-size:26px}
+.subtitle{text-align:center;color:#777;margin-bottom:25px}
+label{display:block;margin:17px 0 8px;font-weight:bold}
+input{
+ width:100%;padding:14px;
+ border:1px solid #ddd;border-radius:9px;
+ font-size:16px;
+}
+button{
+ width:100%;padding:14px;margin-top:14px;
+ border:0;border-radius:9px;
+ background:#bd9849;color:white;
+ font-weight:bold;font-size:15px;
+ cursor:pointer;
+}
+.secondary{background:#26364a}
+.hidden{display:none!important}
+.notice{
+ background:#f8f3e8;padding:13px;
+ border-radius:9px;color:#725a29;
+ font-size:13px;line-height:1.6;
+}
+.details{
+ background:#f8f8f8;padding:15px;
+ border-radius:10px;line-height:1.8;
+ overflow-wrap:anywhere;
+}
+.amount{
+ text-align:center;font-size:34px;
+ font-weight:bold;color:#b38a35;
+ margin:20px 0;
+}
+#qrcode{
+ width:max-content;margin:20px auto;
+ padding:12px;background:white;
+ border:1px solid #eee;border-radius:10px;
+}
+.success{text-align:center;padding:20px 5px}
+.check{
+ width:85px;height:85px;margin:15px auto;
+ border-radius:50%;background:#e4f7ec;
+ color:#159653;font-size:52px;
+ display:flex;align-items:center;justify-content:center;
+}
+.success h1{color:#159653;font-size:25px}
+.success p{font-size:17px;line-height:1.6;color:#444}
+footer{text-align:center;color:#999;font-size:12px;margin-top:25px}
 </style>
 </head>
+
 <body>
 <div class="container">
 
+<!-- ADMIN PAGE -->
 <section id="admin">
 <h1>LOAN REPAYMENT</h1>
 <p class="subtitle">Admin Payment Link Generator</p>
-<div class="notice">Customer की जानकारी और Receiver UPI ID भरकर Payment Link बनाएं।</div>
+
+<div class="notice">Enter customer details to generate a payment link.</div>
 
 <label>Customer Name</label>
-<input id="customer" placeholder="Customer का नाम">
+<input id="customer" placeholder="Enter Customer Name">
 
 <label>Payment Amount (₹)</label>
-<input id="amount" type="number" min="1" step="0.01" placeholder="जैसे 5000">
+<input id="amount" type="number" min="1" step="0.01" placeholder="Enter Amount">
 
 <label>Receiver UPI ID</label>
 <input id="upi" placeholder="example@upi">
@@ -49,53 +96,81 @@ footer{text-align:center;color:#9aa7ba;font-size:12px;margin-top:25px}
 <p>Customer: <b id="showName"></b></p>
 <p>Amount: <b id="showAmount"></b></p>
 </div>
+
 <label>Customer Payment Link</label>
 <input id="paymentLink" readonly>
+
 <button onclick="copyLink()">Copy Payment Link</button>
 <button class="secondary" onclick="shareLink()">Share on WhatsApp</button>
 </div>
 </section>
 
+<!-- PAYMENT PAGE -->
 <section id="payment" class="hidden">
 <h1>LOAN REPAYMENT</h1>
-<p class="subtitle">Secure UPI Payment Page</p>
+<p class="subtitle">Customer Payment Portal</p>
+
 <div class="details">
 <p>Customer Name: <b id="customerName"></b></p>
 <div class="amount" id="payAmount"></div>
+
+<button class="secondary" onclick="copyAmount()">Copy Amount</button>
+
 <p>Receiver UPI ID: <b id="receiverUpi"></b></p>
+<button class="secondary" onclick="copyUpi()">Copy UPI ID</button>
 </div>
 
 <h3 style="text-align:center">Scan QR Code & Pay</h3>
 <div id="qrcode"></div>
 
 <button onclick="payNow()">Pay Now - Open UPI App</button>
-<button class="secondary" onclick="copyUpi()">Copy UPI ID</button>
 
-<hr style="border-color:#46536a;margin:25px 0">
+<hr style="margin:25px 0;border:0;border-top:1px solid #eee">
 
 <h3>Submit Payment UTR</h3>
 <label>Enter UTR / Transaction Reference</label>
-<input id="utr" placeholder="Enter your UTR number">
-<button onclick="submitUtr()">Submit UTR</button>
-<p id="message" class="status"></p>
+<input id="utr" placeholder="Enter UTR Number">
 
-<p class="notice">UTR submission acknowledgement only. Payment is not verified until independently checked against the receiving bank account.</p>
+<button onclick="submitUtr()">Submit UTR</button>
+
+<p class="notice" style="margin-top:15px">
+UTR submission does not automatically verify payment.
+</p>
 </section>
 
-<footer>LOAN REPAYMENT | UPI Payment Portal</footer>
+<!-- SUBMISSION SUCCESS PAGE -->
+<section id="success" class="hidden">
+<div class="success">
+<div class="check">✓</div>
+<h1>UTR Submitted Successfully!</h1>
+<p>Your UTR has been submitted successfully.</p>
+</div>
+</section>
+
+<!-- VERIFIED REPAYMENT SUCCESS PAGE -->
+<section id="repaymentSuccess" class="hidden">
+<div class="success">
+<div class="check">✓</div>
+<h1>Repayment Successful!</h1>
+<p>Your loan has been fully settled.</p>
+<p>Thank you for repaying on time.</p>
+</div>
+</section>
+
+<footer>LOAN REPAYMENT PORTAL</footer>
 </div>
 
 <script>
-let paymentData = {};
+let paymentData={};
 
 function generateLink(){
  const name=document.getElementById("customer").value.trim();
  const amount=document.getElementById("amount").value;
  const upi=document.getElementById("upi").value.trim();
 
- if(!name || !amount || Number(amount)<=0 || !upi || !upi.includes("@")){
-   alert("Please enter valid customer name, amount and UPI ID.");
-   return;
+ if(!name||!amount||Number(amount)<=0||!upi||!upi.includes("@")){
+  alert("Please enter valid customer name, amount and UPI ID.");
+  return;
  }
 
  const url=new URL(window.location.href);
@@ -110,17 +185,38 @@ function generateLink(){
  document.getElementById("generated").classList.remove("hidden");
 }
 
+async function copyText(value){
+ try{
+  await navigator.clipboard.writeText(value);
+  alert("Copied Successfully!");
+ }catch(e){
+  alert("Copy failed. Please copy manually: "+value);
+ }
+}
+
 function copyLink(){
- const link=document.getElementById("paymentLink");
- link.select();
- navigator.clipboard.writeText(link.value)
- .then(()=>alert("Payment Link Copied!"))
- .catch(()=>alert("Link copy nahi hua. Manually copy karein."));
+ copyText(document.getElementById("paymentLink").value);
 }
 
 function shareLink(){
  const link=document.getElementById("paymentLink").value;
- window.open("https://wa.me/?text="+encodeURIComponent("Please complete your payment using this link: "+link),"_blank");
+ const msg="Please complete your payment using this link: "+link;
+ window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank");
+}
+
+function copyAmount(){
+ copyText(paymentData.amount);
+}
+
+function copyUpi(){
+ copyText(paymentData.upi);
+}
+
+function showOnly(sectionId){
+ ["admin","payment","success","repaymentSuccess"].forEach(id=>{
+  document.getElementById(id).classList.add("hidden");
+ });
+ document.getElementById(sectionId).classList.remove("hidden");
 }
 
 function openPaymentPage(){
@@ -129,15 +225,16 @@ function openPaymentPage(){
  const amount=params.get("amount");
  const upi=params.get("upi");
 
- if(!name || !amount || !upi || Number(amount)<=0){
-   document.getElementById("admin").classList.remove("hidden");
-   return;
+ if(!name||!amount||!upi||!Number.isFinite(Number(amount))||
+    Number(amount)<=0||!upi.includes("@")){
+  showOnly("admin");
+  return;
  }
 
  paymentData={name,amount,upi};
 
- document.getElementById("admin").classList.add("hidden");
- document.getElementById("payment").classList.remove("hidden");
+ showOnly("payment");
+
  document.getElementById("customerName").textContent=name;
  document.getElementById("payAmount").textContent="₹"+amount;
  document.getElementById("receiverUpi").textContent=upi;
@@ -147,31 +244,32 @@ function openPaymentPage(){
  "&am="+encodeURIComponent(amount)+
  "&cu=INR&tn="+encodeURIComponent("Loan Repayment");
 
- new QRCode(document.getElementById("qrcode"),{
-   text:upiLink,width:210,height:210
- });
-
  paymentData.link=upiLink;
+
+ document.getElementById("qrcode").innerHTML="";
+ if(typeof QRCode!=="undefined"){
+  new QRCode(document.getElementById("qrcode"),{
+   text:upiLink,width:210,height:210
+  });
+ }
 }
 
 function payNow(){
- window.location.href=paymentData.link;
-}
-
-function copyUpi(){
- navigator.clipboard.writeText(paymentData.upi)
- .then(()=>alert("UPI ID Copied!"))
- .catch(()=>alert("UPI ID: "+paymentData.upi));
+ if(paymentData.link){
+  window.location.href=paymentData.link;
+ }
 }
 
 function submitUtr(){
  const utr=document.getElementById("utr").value.trim();
+
  if(!utr){
-   alert("Please enter UTR number.");
-   return;
+  alert("Please enter your UTR number.");
+  return;
  }
- document.getElementById("message").textContent="Submit Successful";
- document.getElementById("utr").value="";
+
+ // This confirms submission only, not actual bank payment.
+ showOnly("success");
 }
 
 openPaymentPage();
