@@ -2,67 +2,179 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#1b2a41">
-  <title>LOAN REPAYMENT</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOAN REPAYMENT</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101522;color:#fff;font-family:Arial,sans-serif;padding:20px}
+.container{max-width:480px;margin:35px auto;background:#1b2435;padding:25px;border-radius:18px;box-shadow:0 10px 35px #0008}
+h1{text-align:center;color:#e7bd68;font-size:25px}
+.subtitle{text-align:center;color:#aeb8ca;margin-bottom:25px}
+label{display:block;margin:17px 0 8px;color:#dce3ee}
+input{width:100%;padding:14px;border-radius:9px;border:1px solid #46536a;background:#101827;color:white;font-size:16px}
+button{width:100%;padding:14px;margin-top:18px;border:0;border-radius:9px;background:#d6ad5d;color:#171717;font-weight:bold;font-size:16px;cursor:pointer}
+.secondary{background:#34435d;color:white}
+.notice{background:#27364c;padding:13px;border-radius:9px;color:#dce3ee;font-size:14px;line-height:1.5}
+.hidden{display:none}
+#qrcode{background:white;padding:15px;width:max-content;margin:20px auto;border-radius:10px}
+.details{background:#101827;padding:15px;border-radius:10px;line-height:1.9;margin-top:18px;overflow-wrap:anywhere}
+.amount{font-size:30px;color:#e7bd68;font-weight:bold;text-align:center;margin:18px}
+.status{text-align:center;color:#8de5a5;font-weight:bold}
+footer{text-align:center;color:#9aa7ba;font-size:12px;margin-top:25px}
+</style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>LOAN REPAYMENT</h1>
-      <p>UPI Payment Portal</p>
-    </header>
+<div class="container">
 
-    <main>
-      <div class="notice">
-        Enter payment details to generate your UPI QR code.
-      </div>
+<section id="admin">
+<h1>LOAN REPAYMENT</h1>
+<p class="subtitle">Admin Payment Link Generator</p>
+<div class="notice">Customer की जानकारी और Receiver UPI ID भरकर Payment Link बनाएं।</div>
 
-      <label for="customer">Customer Name</label>
-      <input id="customer" type="text" placeholder="Enter customer name">
+<label>Customer Name</label>
+<input id="customer" placeholder="Customer का नाम">
 
-      <label for="amount">Payment Amount (₹)</label>
-      <input id="amount" type="number" min="1" step="0.01" placeholder="Enter amount">
+<label>Payment Amount (₹)</label>
+<input id="amount" type="number" min="1" step="0.01" placeholder="जैसे 5000">
 
-      <label for="upiId">UPI ID</label>
-      <input id="upiId" type="text" placeholder="example@upi" autocomplete="off">
+<label>Receiver UPI ID</label>
+<input id="upi" placeholder="example@upi">
 
-      <button id="generateBtn">Generate Payment QR</button>
+<button onclick="generateLink()">Generate Payment Link</button>
 
-      <section id="qrSection" class="hidden">
-        <h2>Scan & Pay</h2>
-        <div id="qrcode"></div>
+<div id="generated" class="hidden">
+<div class="details">
+<p>Customer: <b id="showName"></b></p>
+<p>Amount: <b id="showAmount"></b></p>
+</div>
+<label>Customer Payment Link</label>
+<input id="paymentLink" readonly>
+<button onclick="copyLink()">Copy Payment Link</button>
+<button class="secondary" onclick="shareLink()">Share on WhatsApp</button>
+</div>
+</section>
 
-        <p>Customer: <strong id="displayCustomer">-</strong></p>
-        <p>Amount: <strong id="displayAmount">-</strong></p>
-        <p>UPI ID: <strong id="displayUpi">-</strong></p>
+<section id="payment" class="hidden">
+<h1>LOAN REPAYMENT</h1>
+<p class="subtitle">Secure UPI Payment Page</p>
+<div class="details">
+<p>Customer Name: <b id="customerName"></b></p>
+<div class="amount" id="payAmount"></div>
+<p>Receiver UPI ID: <b id="receiverUpi"></b></p>
+</div>
 
-        <button id="payBtn" class="secondary">Open UPI App</button>
-        <button id="downloadQrBtn" class="secondary">Download QR</button>
-        <button id="copyLinkBtn" class="secondary">Copy Payment Link</button>
-      </section>
+<h3 style="text-align:center">Scan QR Code & Pay</h3>
+<div id="qrcode"></div>
 
-      <section id="utrSection" class="hidden">
-        <h2>Submit Payment UTR</h2>
-        <label for="utrInput">12-digit UTR Number</label>
-        <input id="utrInput" type="text" maxlength="12"
-          inputmode="numeric" placeholder="Enter 12-digit UTR">
-        <button id="submitUtrBtn">Submit UTR</button>
-        <p id="utrMessage" class="status"></p>
-      </section>
+<button onclick="payNow()">Pay Now - Open UPI App</button>
+<button class="secondary" onclick="copyUpi()">Copy UPI ID</button>
 
-      <p class="disclaimer">
-        UTR submission does not confirm payment. Payment must be
-        independently verified before marking it as paid.
-      </p>
-    </main>
+<hr style="border-color:#46536a;margin:25px 0">
 
-    <footer>LOAN REPAYMENT | UPI Payment Portal</footer>
-  </div>
+<h3>Submit Payment UTR</h3>
+<label>Enter UTR / Transaction Reference</label>
+<input id="utr" placeholder="Enter your UTR number">
+<button onclick="submitUtr()">Submit UTR</button>
+<p id="message" class="status"></p>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="script.js"></script>
+<p class="notice">UTR submission acknowledgement only. Payment is not verified until independently checked against the receiving bank account.</p>
+</section>
+
+<footer>LOAN REPAYMENT | UPI Payment Portal</footer>
+</div>
+
+<script>
+let paymentData = {};
+
+function generateLink(){
+ const name=document.getElementById("customer").value.trim();
+ const amount=document.getElementById("amount").value;
+ const upi=document.getElementById("upi").value.trim();
+
+ if(!name || !amount || Number(amount)<=0 || !upi || !upi.includes("@")){
+   alert("Please enter valid customer name, amount and UPI ID.");
+   return;
+ }
+
+ const url=new URL(window.location.href);
+ url.search="";
+ url.searchParams.set("customer",name);
+ url.searchParams.set("amount",amount);
+ url.searchParams.set("upi",upi);
+
+ document.getElementById("showName").textContent=name;
+ document.getElementById("showAmount").textContent="₹"+amount;
+ document.getElementById("paymentLink").value=url.href;
+ document.getElementById("generated").classList.remove("hidden");
+}
+
+function copyLink(){
+ const link=document.getElementById("paymentLink");
+ link.select();
+ navigator.clipboard.writeText(link.value)
+ .then(()=>alert("Payment Link Copied!"))
+ .catch(()=>alert("Link copy nahi hua. Manually copy karein."));
+}
+
+function shareLink(){
+ const link=document.getElementById("paymentLink").value;
+ window.open("https://wa.me/?text="+encodeURIComponent("Please complete your payment using this link: "+link),"_blank");
+}
+
+function openPaymentPage(){
+ const params=new URLSearchParams(window.location.search);
+ const name=params.get("customer");
+ const amount=params.get("amount");
+ const upi=params.get("upi");
+
+ if(!name || !amount || !upi || Number(amount)<=0){
+   document.getElementById("admin").classList.remove("hidden");
+   return;
+ }
+
+ paymentData={name,amount,upi};
+
+ document.getElementById("admin").classList.add("hidden");
+ document.getElementById("payment").classList.remove("hidden");
+ document.getElementById("customerName").textContent=name;
+ document.getElementById("payAmount").textContent="₹"+amount;
+ document.getElementById("receiverUpi").textContent=upi;
+
+ const upiLink="upi://pay?pa="+encodeURIComponent(upi)+
+ "&pn="+encodeURIComponent("LOAN REPAYMENT")+
+ "&am="+encodeURIComponent(amount)+
+ "&cu=INR&tn="+encodeURIComponent("Loan Repayment");
+
+ new QRCode(document.getElementById("qrcode"),{
+   text:upiLink,width:210,height:210
+ });
+
+ paymentData.link=upiLink;
+}
+
+function payNow(){
+ window.location.href=paymentData.link;
+}
+
+function copyUpi(){
+ navigator.clipboard.writeText(paymentData.upi)
+ .then(()=>alert("UPI ID Copied!"))
+ .catch(()=>alert("UPI ID: "+paymentData.upi));
+}
+
+function submitUtr(){
+ const utr=document.getElementById("utr").value.trim();
+ if(!utr){
+   alert("Please enter UTR number.");
+   return;
+ }
+ document.getElementById("message").textContent="Submit Successful";
+ document.getElementById("utr").value="";
+}
+
+openPaymentPage();
+</script>
 </body>
 </html>
